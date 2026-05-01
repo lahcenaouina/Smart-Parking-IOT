@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Parking Dashboard</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .live-dot { animation: pulse 1.5s infinite; }
+
+    .slot-box {
+      position: relative;
+      border-radius: 8px;
+      border: 2px solid;
+      padding: 8px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 80px;
+      transition: transform .12s;
+      cursor: default;
+    }
+    .slot-box:hover { transform: scale(1.04); }
+    .slot-box.free    { background: #E1F5EE; border-color: #1D9E75; }
+    .slot-box.notfree { background: #f8fafc; border-color: #94a3b8; }
+
+    .slot-number { font-size: 11px; font-weight: 700; position: absolute; top: 5px; left: 7px; }
+    .slot-box.free    .slot-number { color: #085041; }
+    .slot-box.notfree .slot-number { color: #475569; }
+
+    .slot-label { font-size: 10px; font-weight: 600; margin-top: 5px; }
+    .slot-box.free    .slot-label { color: #0F6E56; }
+    .slot-box.notfree .slot-label { color: #64748b; }
+
+    .car-body   { position: relative; width: 34px; height: 20px; border-radius: 5px 5px 3px 3px; }
+    .car-top    { position: absolute; top: -11px; left: 5px; width: 24px; height: 13px; border-radius: 4px 4px 0 0; }
+    .car-window { position: absolute; top: 1px; left: 4px; right: 4px; height: 7px; border-radius: 2px; background: rgba(255,255,255,.35); }
+    .car-wheel  { width: 7px; height: 7px; border-radius: 50%; position: absolute; bottom: -3px; background: #1e293b; border: 1.5px solid #64748b; }
+    .car-wheel.wl { left: 2px; }
+    .car-wheel.wr { right: 2px; }
+
+    .road-strip {
+      background: #cbd5e1;
+      border-radius: 4px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: space-around;
+      padding: 8px 0; width: 100%; height: 100%;
+    }
+    .dash-line { width: 3px; height: 14px; background: #f59e0b; border-radius: 2px; opacity: .9; }
+
+    .hist-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #e2e8f0; }
+    .hist-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body class="min-h-screen p-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between max-w-2xl mx-auto mb-6">
+    <div>
+      <h1 class="text-xl font-medium text-slate-800">Smart Parking Dashboard</h1>
+      <p class="text-sm text-slate-400 mt-0.5" id="status">Waiting for data...</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1.5">
+      <div class="live-dot w-2 h-2 rounded-full bg-emerald-500"></div>
+      Live
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-xs text-slate-400 mb-1">Total slots</div>
+      <div class="text-2xl font-medium text-slate-800" id="m-total">—</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-xs text-slate-400 mb-1">Available</div>
+      <div class="text-2xl font-medium text-emerald-500" id="m-free">—</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-xs text-slate-400 mb-1">Occupied</div>
+      <div class="text-2xl font-medium text-slate-500" id="m-occ">—</div>
+    </div>
+  </div>
+
+  <!-- Lot -->
+  <div class="bg-white border border-slate-200 rounded-xl p-5 max-w-2xl mx-auto mb-6">
+    <div class="flex gap-5 mb-4">
+      <div class="flex items-center gap-1.5 text-xs text-slate-500">
+        <div class="w-3 h-3 rounded-sm border-2 border-emerald-500 bg-emerald-100"></div>Free
+      </div>
+      <div class="flex items-center gap-1.5 text-xs text-slate-500">
+        <div class="w-3 h-3 rounded-sm border-2 border-slate-300 bg-slate-100"></div>Occupied
+      </div>
+    </div>
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-4">Parking lot — top view</div>
+    <div id="slots"></div>
+  </div>
+
+  <!-- History -->
+  <div class="bg-white border border-slate-200 rounded-xl p-5 max-w-2xl mx-auto">
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Update history</div>
+      <button onclick="clearHistory()" class="text-xs text-slate-400 hover:text-red-400 border border-slate-200 rounded-lg px-2 py-1 transition-colors">Clear</button>
+    </div>
+    <div id="history-log">
+      <p class="text-sm text-slate-300 text-center py-4">No updates yet</p>
+    </div>
+  </div>
+
+<script>
+// ── History array ────────────────────────────────────────────────
+var History = [];
+
+const socket = io();
+
+socket.on('parking-update', (data) => {
+  document.getElementById('status').innerText = data;
+
+  // parse: SLOT1:FREE,SLOT2:NOT_FREE
+  const parsed = data.split(',').map(s => {
+    const [name, value] = s.split(':');
+    return { name, free: value === 'FREE' };
+  });
+
+  // Save to History
+  History.push({
+    timestamp: new Date(),
+    raw: data,
+    slots: parsed,
+    free: parsed.filter(s => s.free).length,
+    occupied: parsed.filter(s => !s.free).length,
+  });
+
+  updateMetrics(parsed);
+  renderLot(parsed);
+  renderHistory();
+});
+
+function updateMetrics(parsed) {
+  const total = parsed.length;
+  const free  = parsed.filter(s => s.free).length;
+  document.getElementById('m-total').textContent = total;
+  document.getElementById('m-free').textContent  = free;
+  document.getElementById('m-occ').textContent   = total - free;
+}
+
+function slotHTML(s) {
+  const cls   = s.free ? 'free' : 'notfree';
+  const label = s.free ? 'Free' : 'Occupied';
+  const car   = s.free
+    ? `<div style="width:34px;height:20px;border:2px dashed #5DCAA5;border-radius:3px"></div>`
+    : `<div class="car-body" style="background:#475569">
+         <div class="car-top" style="background:#334155"></div>
+         <div class="car-window"></div>
+         <div class="car-wheel wl"></div>
+         <div class="car-wheel wr"></div>
+       </div>`;
+  return `<div class="slot-box ${cls}">
+    <span class="slot-number">${s.name}</span>
+    ${car}
+    <div class="slot-label">${label}</div>
+  </div>`;
+}
+
+function renderLot(parsed) {
+  const slotsDiv = document.getElementById('slots');
+  const perRow   = 4;
+  const rows     = [];
+  for (let i = 0; i < parsed.length; i += perRow) {
+    rows.push(parsed.slice(i, i + perRow));
+  }
+
+  slotsDiv.innerHTML = rows.map((row, ri) => {
+    const half  = Math.ceil(row.length / 2);
+    const left  = row.slice(0, half);
+    const right = row.slice(half);
+    const dashes = Array(6).fill('<div class="dash-line"></div>').join('');
+    return `<div style="display:flex;gap:0;align-items:stretch;${ri > 0 ? 'margin-top:10px' : ''}">
+      <div style="flex:1;display:grid;grid-template-columns:repeat(${left.length},minmax(0,1fr));gap:6px">
+        ${left.map(slotHTML).join('')}
+      </div>
+      <div style="width:44px;flex-shrink:0;padding:0 4px;display:flex;align-items:center">
+        <div class="road-strip">${dashes}</div>
+      </div>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(${right.length},minmax(0,1fr));gap:6px">
+        ${right.map(slotHTML).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const log = document.getElementById('history-log');
+  if (History.length === 0) {
+    log.innerHTML = '<p class="text-sm text-slate-300 text-center py-4">No updates yet</p>';
+    return;
+  }
+  // show newest first
+  log.innerHTML = [...History].reverse().map((h, i) => {
+    const time = h.timestamp.toLocaleTimeString();
+    const date = h.timestamp.toLocaleDateString();
+    const idx  = History.length - i;
+    return `<div class="hist-row">
+      <div style="width:24px;height:24px;border-radius:50%;background:#f1f5f9;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#94a3b8;flex-shrink:0">${idx}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;color:#0f172a;font-weight:500">${h.free} free · ${h.occupied} occupied</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:1px">${date} at ${time}</div>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.raw}</div>
+    </div>`;
+  }).join('');
+}
+
+function clearHistory() {
+  History = [];
+  renderHistory();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "author": "Lahcen Aouina",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -345.6,
+      "left": -14.36,
+      "attrs": { "firmware": "esp32_master" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 198,
+      "left": -946.6,
+      "attrs": { "color": "limegreen" }
+    },
+    { "type": "board-mfrc522", "id": "rfid1", "top": 275.75, "left": -543.76, "attrs": {} },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -276,
+      "left": -334.2,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 94,
+      "left": -384,
+      "attrs": { "hornColor": "red" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo2",
+      "top": -40.4,
+      "left": -384,
+      "attrs": { "hornColor": "orange" }
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd1",
+      "top": -291.2,
+      "left": -714.4,
+      "attrs": { "pins": "i2c" }
+    },
+    { "type": "wokwi-vcc", "id": "vcc1", "top": -277.64, "left": -873.6, "attrs": {} },
+    { "type": "wokwi-led", "id": "led2", "top": 150, "left": -946.6, "attrs": { "color": "red" } },
+    { "type": "wokwi-gnd", "id": "gnd1", "top": -153.6, "left": -317.4, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd2", "top": -38.4, "left": -471, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd3", "top": 115.2, "left": -471, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc2", "top": 0.76, "left": -470.4, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc3", "top": 144.76, "left": -470.4, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd4", "top": 345.6, "left": -663, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc4", "top": 375.16, "left": -662.4, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic1", "top": -56.1, "left": -752.9, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc5", "top": 39.16, "left": -729.6, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd5", "top": 76.8, "left": -730.2, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic3", "top": 222.3, "left": 53.5, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc10", "top": 317.56, "left": 76.8, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd8", "top": 355.2, "left": 76.2, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic2", "top": -56.1, "left": 5.5, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc6", "top": 39.16, "left": 28.8, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd6", "top": 76.8, "left": 28.2, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic4", "top": 327.9, "left": -1271.3, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc7", "top": 423.16, "left": -1286.4, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd7", "top": 460.8, "left": -1287, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "lcd1:VCC", "vcc1:VCC", "red", [ "v0.1", "h-134.4" ] ],
+    [
+      "lcd1:GND",
+      "esp:GND.1",
+      "black",
+      [ "h-19.2", "v-38.4", "h67.2", "v0", "h604.8", "v105.6" ]
+    ],
+    [
+      "lcd1:SDA",
+      "esp:21",
+      "orange",
+      [ "h-28.8", "v-67", "h297.6", "v0", "h384", "v-57.6", "h192", "v96", "h-9.6" ]
+    ],
+    [
+      "esp:22",
+      "lcd1:SCL",
+      "yellow",
+      [ "h57.6", "v-76.8", "h-211.2", "v57.6", "h-76.8", "h-604.8", "v86.1" ]
+    ],
+    [ "led2:C", "esp:GND.1", "black", [ "h806.8", "v-115.2" ] ],
+    [
+      "led1:C",
+      "esp:GND.1",
+      "black",
+      [ "v0", "h38.8", "v-28.8", "h364.8", "v0", "h403.2", "v-124.8" ]
+    ],
+    [ "bz1:1", "gnd1:GND", "black", [ "v0" ] ],
+    [ "servo2:GND", "gnd2:GND", "black", [ "h-57.6", "v-28.8" ] ],
+    [ "servo1:GND", "gnd3:GND", "black", [ "h-57.6", "v-9.6" ] ],
+    [ "servo2:V+", "vcc2:VCC", "red", [ "h-57.6", "v19.3", "h-19.2" ] ],
+    [ "vcc3:VCC", "servo1:V+", "red", [ "h19.2", "v-19.3" ] ],
+    [ "rfid1:GND", "gnd4:GND", "black", [ "h-76.8", "v-28.8", "h-19.2" ] ],
+    [
+      "rfid1:MOSI",
+      "esp:23",
+      "yellow",
+      [
+        "h-57.6",
+        "v-67.2",
+        "h297.6",
+        "v-19.2",
+        "h134.4",
+        "v-240",
+        "h153.6",
+        "v-96",
+        "h192",
+        "v-220.8"
+      ]
+    ],
+    [
+      "esp:18",
+      "rfid1:SCK",
+      "orange",
+      [ "h96", "v134.4", "h-192", "v115.2", "h-144", "v240", "h-441.6", "v76.8" ]
+    ],
+    [
+      "rfid1:RST",
+      "esp:17",
+      "purple",
+      [
+        "h-57.6",
+        "v-105.6",
+        "h297.6",
+        "v-19.2",
+        "h153.6",
+        "v-240",
+        "h134.4",
+        "v-86.4",
+        "h192",
+        "v-144"
+      ]
+    ],
+    [
+      "esp:19",
+      "rfid1:MISO",
+      "blue",
+      [
+        "h96",
+        "v153.6",
+        "h-192",
+        "v105.6",
+        "h-134.4",
+        "v240",
+        "h-163.2",
+        "v9.6",
+        "h-288",
+        "v86.4"
+      ]
+    ],
+    [
+      "rfid1:SDA",
+      "esp:5",
+      "green",
+      [
+        "h-57.6",
+        "v-48",
+        "h297.6",
+        "v-19.2",
+        "h163.2",
+        "v-240",
+        "h124.8",
+        "v-76.8",
+        "h192",
+        "v-163.2"
+      ]
+    ],
+    [ "rfid1:3.3V", "vcc4:VCC", "red", [ "h-76.8", "v19.2" ] ],
+    [ "vcc5:VCC", "ultrasonic1:VCC", "red", [ "v0", "h38.4" ] ],
+    [ "ultrasonic1:GND", "gnd5:GND", "black", [ "v48", "h-30", "v-9.6" ] ],
+    [ "vcc10:VCC", "ultrasonic3:VCC", "red", [ "v0", "h38.4" ] ],
+    [ "ultrasonic3:GND", "gnd8:GND", "black", [ "v48", "h-30", "v-9.6" ] ],
+    [
+      "esp:34",
+      "ultrasonic1:ECHO",
+      "green",
+      [ "h-67.05", "v220.8", "h-499.2", "v115.2", "h-85.6" ]
+    ],
+    [ "vcc6:VCC", "ultrasonic2:VCC", "red", [ "v0", "h38.4" ] ],
+    [ "ultrasonic2:GND", "gnd6:GND", "black", [ "v48", "h-30", "v-9.6" ] ],
+    [ "vcc7:VCC", "ultrasonic4:VCC", "red", [ "v0", "h38.4" ] ],
+    [ "ultrasonic4:GND", "gnd7:GND", "black", [ "v48", "h-30", "v-9.6" ] ],
+    [
+      "esp:27",
+      "ultrasonic1:TRIG",
+      "blue",
+      [ "h-67.05", "v163.2", "h-489.6", "v115.2", "h-105.6" ]
+    ],
+    [ "ultrasonic2:TRIG", "esp:14", "blue", [ "v0", "h-125.2", "v-249.6" ] ],
+    [ "esp:35", "ultrasonic2:ECHO", "green", [ "h-28.65", "v316.8", "h134.4" ] ],
+    [
+      "esp:32",
+      "ultrasonic4:TRIG",
+      "blue",
+      [ "h-28.65", "v441.6", "h19.2", "v307.2", "h-1170.8" ]
+    ],
+    [ "esp:33", "ultrasonic4:ECHO", "green", [ "h-28.65", "v432", "h9.6", "v316.8", "h-1151.2" ] ],
+    [ "esp:15", "ultrasonic3:TRIG", "blue", [ "v0", "h192", "v528", "h-144" ] ],
+    [ "ultrasonic3:ECHO", "esp:16", "green", [ "v28.8", "h124", "v-508.8", "h-163.2", "v-48" ] ],
+    [ "esp:13", "bz1:2", "green", [ "h-287.85" ] ],
+    [
+      "servo1:PWM",
+      "esp:25",
+      "green",
+      [ "h-19.2", "v19.4", "h220.8", "v-182.4", "h124.8", "v-240", "h47.85" ]
+    ],
+    [
+      "servo2:PWM",
+      "esp:26",
+      "green",
+      [ "h-38.4", "v153.8", "h249.6", "v-182.4", "h115.2", "v-57.6" ]
+    ],
+    [ "esp:12", "led2:A", "green", [ "v220.8", "h-105.45", "v182.4" ] ],
+    [
+      "esp:4",
+      "led1:A",
+      "green",
+      [
+        "h9.6",
+        "v76.8",
+        "h-144",
+        "v153.6",
+        "h-57.6",
+        "v172.8",
+        "h-268.8",
+        "v9.6",
+        "h-528",
+        "v28.8"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

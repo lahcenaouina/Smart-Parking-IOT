@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "author": "Lahcen Aouina",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-breadboard-mini",
+      "id": "bb1",
+      "top": -289.4,
+      "left": 1034.4,
+      "attrs": { "color": "#eeefed" }
+    },
+    { "type": "wokwi-vcc", "id": "vcc4", "top": 307.96, "left": -672, "attrs": {} },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic7",
+      "top": -104.1,
+      "left": 543.1,
+      "attrs": { "distance": "400" }
+    },
+    { "type": "wokwi-gnd", "id": "gnd9", "top": 28.8, "left": 527.4, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc9", "top": -28.04, "left": 528, "attrs": {} },
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp2",
+      "top": -412.8,
+      "left": 859.24,
+      "attrs": { "firmware": "esp32_slave" }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic3",
+      "top": -104.1,
+      "left": 792.7,
+      "attrs": { "distance": "2" }
+    },
+    { "type": "wokwi-gnd", "id": "gnd8", "top": 28.8, "left": 777, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc10", "top": -28.04, "left": 777.6, "attrs": {} },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic4",
+      "top": -104.1,
+      "left": 1051.9,
+      "attrs": { "distance": "2" }
+    },
+    { "type": "wokwi-gnd", "id": "gnd10", "top": 28.8, "left": 1036.2, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc11", "top": -28.04, "left": 1036.8, "attrs": {} },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic6",
+      "top": -104.1,
+      "left": 1320.7,
+      "attrs": { "distance": "2" }
+    },
+    { "type": "wokwi-gnd", "id": "gnd11", "top": 28.8, "left": 1305, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc12", "top": -28.04, "left": 1305.6, "attrs": {} },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic8",
+      "top": -104.1,
+      "left": 1541.5,
+      "attrs": { "distance": "2" }
+    },
+    { "type": "wokwi-gnd", "id": "gnd12", "top": 28.8, "left": 1525.8, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc13", "top": -28.04, "left": 1526.4, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -397.2,
+      "left": 983,
+      "attrs": { "color": "cyan" }
+    }
+  ],
+  "connections": [
+    [ "vcc9:VCC", "ultrasonic7:VCC", "red", [ "v0", "h67.2" ] ],
+    [ "gnd9:GND", "ultrasonic7:GND", "black", [ "v-19.2", "h96" ] ],
+    [ "vcc10:VCC", "ultrasonic3:VCC", "red", [ "v0", "h67.2" ] ],
+    [ "gnd8:GND", "ultrasonic3:GND", "black", [ "v-19.2", "h96" ] ],
+    [ "vcc11:VCC", "ultrasonic4:VCC", "red", [ "v0", "h67.2" ] ],
+    [ "gnd10:GND", "ultrasonic4:GND", "black", [ "v-19.2", "h96" ] ],
+    [ "vcc12:VCC", "ultrasonic6:VCC", "red", [ "v0", "h67.2" ] ],
+    [ "gnd11:GND", "ultrasonic6:GND", "black", [ "v-19.2", "h96" ] ],
+    [ "vcc13:VCC", "ultrasonic8:VCC", "red", [ "v0", "h67.2" ] ],
+    [ "gnd12:GND", "ultrasonic8:GND", "black", [ "v-19.2", "h96" ] ],
+    [
+      "ultrasonic7:TRIG",
+      "bb1:1b.j",
+      "blue",
+      [ "v28.8", "h114.8", "v-153.6", "h307.2", "v-38.4" ]
+    ],
+    [ "ultrasonic7:ECHO", "bb1:2b.j", "green", [ "v28.8", "h114.4", "v-153.6", "h307.2" ] ],
+    [ "ultrasonic3:TRIG", "bb1:4b.j", "blue", [ "v28.8", "h114.8", "v-144", "h19.2" ] ],
+    [ "ultrasonic3:ECHO", "bb1:5b.j", "green", [ "v28.8", "h114.4", "v-144", "h86.4", "v-48" ] ],
+    [ "ultrasonic4:TRIG", "bb1:6b.j", "blue", [ "v28.8", "h114.8", "v-144", "h-153.6" ] ],
+    [ "ultrasonic4:ECHO", "bb1:7b.j", "green", [ "v28.8", "h95.2", "v-144", "h-134.4" ] ],
+    [ "ultrasonic6:TRIG", "bb1:8b.j", "blue", [ "v28.8", "h105.2", "v-153.6", "h-393.6" ] ],
+    [ "ultrasonic6:ECHO", "bb1:9b.j", "green", [ "v19.2", "h95.2", "v-144", "h-384" ] ],
+    [ "ultrasonic8:TRIG", "bb1:11b.j", "blue", [ "v38.4", "h114.8", "v-182.4", "h-595.2" ] ],
+    [ "ultrasonic8:ECHO", "bb1:12b.j", "green", [ "v38.4", "h104.8", "v-182.4", "h-585.6" ] ],
+    [ "bb1:1b.f", "esp2:4", "blue", [ "v0" ] ],
+    [ "bb1:4b.f", "esp2:16", "blue", [ "v0" ] ],
+    [ "bb1:6b.f", "esp2:17", "blue", [ "v0" ] ],
+    [ "bb1:8b.f", "esp2:18", "blue", [ "v0" ] ],
+    [ "bb1:11b.f", "esp2:19", "blue", [ "v0" ] ],
+    [ "esp2:34", "bb1:2b.f", "green", [ "h-57.45", "v172.8", "h182.4", "v-48", "h9.6" ] ],
+    [
+      "bb1:5b.f",
+      "esp2:35",
+      "green",
+      [ "v-9.6", "h-96", "v48", "h-182.4", "v-115.2", "h0", "v-48" ]
+    ],
+    [ "esp2:32", "bb1:7b.f", "green", [ "h-57.45", "v153.6", "h182.4", "v-48", "h115.2" ] ],
+    [ "bb1:9b.f", "esp2:33", "green", [ "v-9.6", "h-134.4", "v48", "h-182.4", "v-134.4" ] ],
+    [ "bb1:12b.f", "esp2:27", "green", [ "v-9.6", "h-163.2", "v48", "h-182.4", "v-115.2" ] ],
+    [ "led1:C", "esp2:GND.2", "black", [ "h-38" ] ],
+    [ "led1:A", "esp2:5", "green", [ "v57.6" ] ]
+  ],
+  "dependencies": {}
+}
